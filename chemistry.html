@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 7 Chemistry Mock Exam</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .exam-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: center;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .info-item strong {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .question-container {
+            padding: 30px;
+        }
+
+        .question {
+            background: #f8f9fa;
+            margin-bottom: 25px;
+            border-radius: 15px;
+            padding: 25px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .question h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .option.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .option.correct {
+            background: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option.incorrect {
+            background: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .controls {
+            padding: 30px;
+            text-align: center;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-weight: bold;
+            color: #667eea;
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .results {
+            padding: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 20px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .grade {
+            font-size: 1.5em;
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .grade.excellent { background: #d4edda; color: #155724; }
+        .grade.good { background: #d1ecf1; color: #0c5460; }
+        .grade.fair { background: #fff3cd; color: #856404; }
+        .grade.poor { background: #f8d7da; color: #721c24; }
+
+        .explanation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: left;
+            border-left: 4px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .timer {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="timer" id="timer">Time: 30:00</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Chemistry Mock Exam</h1>
+            <p>Grade 7 Level • Test your knowledge of basic chemistry concepts</p>
+        </div>
+
+        <div class="exam-info">
+            <div class="info-grid">
+                <div class="info-item">
+                    <div><strong>15</strong></div>
+                    <div>Questions</div>
+                </div>
+                <div class="info-item">
+                    <div><strong>30</strong></div>
+                    <div>Minutes</div>
+                </div>
+                <div class="info-item">
+                    <div><strong>Multiple Choice</strong></div>
+                    <div>Format</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="question-container" id="examContent">
+            <div class="progress-bar">
+                <div class="progress" id="progressBar" style="width: 0%"></div>
+            </div>
+            
+            <div id="questionsContainer"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="submitExam()" id="submitBtn">Submit Exam</button>
+            <button class="btn" onclick="resetExam()" style="background: #6c757d;">Reset Exam</button>
+        </div>
+
+        <div class="results" id="results">
+            <h2>Exam Results</h2>
+            <div class="score" id="scoreDisplay"></div>
+            <div class="grade" id="gradeDisplay"></div>
+            <div id="detailedResults"></div>
+            <button class="btn" onclick="resetExam()" style="margin-top: 20px;">Take Exam Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What is the smallest unit of matter that retains the properties of an element?",
+                options: ["Molecule", "Atom", "Proton", "Electron"],
+                correct: 1,
+                explanation: "An atom is the smallest unit of an element that still has all the properties of that element."
+            },
+            {
+                question: "Which of these is a chemical change?",
+                options: ["Ice melting", "Wood burning", "Sugar dissolving in water", "Breaking glass"],
+                correct: 1,
+                explanation: "Burning wood is a chemical change because it creates new substances (ash, carbon dioxide, water vapor) and cannot be easily reversed."
+            },
+            {
+                question: "What does the atomic number tell us about an element?",
+                options: ["Number of neutrons", "Number of protons", "Atomic mass", "Number of electrons in outer shell"],
+                correct: 1,
+                explanation: "The atomic number represents the number of protons in an atom's nucleus, which determines what element it is."
+            },
+            {
+                question: "Which of these is a compound?",
+                options: ["Oxygen (O₂)", "Gold (Au)", "Water (H₂O)", "Neon (Ne)"],
+                correct: 2,
+                explanation: "Water (H₂O) is a compound because it contains two different elements (hydrogen and oxygen) chemically bonded together."
+            },
+            {
+                question: "What happens during a chemical reaction?",
+                options: ["Atoms are created", "Atoms are destroyed", "Bonds between atoms are broken and formed", "Elements change into other elements"],
+                correct: 2,
+                explanation: "In chemical reactions, atoms rearrange as bonds are broken and new bonds form, but no atoms are created or destroyed."
+            },
+            {
+                question: "Which state of matter has a definite shape and volume?",
+                options: ["Gas", "Liquid", "Solid", "Plasma"],
+                correct: 2,
+                explanation: "Solids have both definite shape and definite volume because their particles are tightly packed and vibrate in fixed positions."
+            },
+            {
+                question: "What is the chemical symbol for sodium?",
+                options: ["S", "So", "Na", "N"],
+                correct: 2,
+                explanation: "Sodium's chemical symbol is Na, which comes from its Latin name 'natrium'."
+            },
+            {
+                question: "Which particles are found in the nucleus of an atom?",
+                options: ["Protons and electrons", "Neutrons and electrons", "Protons and neutrons", "Only protons"],
+                correct: 2,
+                explanation: "The nucleus contains protons (positive charge) and neutrons (no charge). Electrons orbit around the nucleus."
+            },
+            {
+                question: "What is the pH of pure water?",
+                options: ["0", "7", "14", "1"],
+                correct: 1,
+                explanation: "Pure water has a pH of 7, which is considered neutral (neither acidic nor basic)."
+            },
+            {
+                question: "Which of these is a physical property?",
+                options: ["Flammability", "Color", "Reactivity with acid", "Ability to rust"],
+                correct: 1,
+                explanation: "Color is a physical property because it can be observed without changing the substance's chemical composition."
+            },
+            {
+                question: "What type of mixture can be separated by filtration?",
+                options: ["Solution", "Heterogeneous mixture", "Homogeneous mixture", "Compound"],
+                correct: 1,
+                explanation: "Heterogeneous mixtures have visible different components that can be separated by physical methods like filtration."
+            },
+            {
+                question: "How many elements are in the compound CO₂?",
+                options: ["1", "2", "3", "4"],
+                correct: 1,
+                explanation: "CO₂ (carbon dioxide) contains 2 different elements: carbon (C) and oxygen (O)."
+            },
+            {
+                question: "Which of these is an example of sublimation?",
+                options: ["Ice melting", "Water boiling", "Dry ice turning to gas", "Steam condensing"],
+                correct: 2,
+                explanation: "Sublimation is when a solid changes directly to a gas without becoming liquid first, like dry ice (solid CO₂) turning to gas."
+            },
+            {
+                question: "What makes an acid different from a base?",
+                options: ["Acids taste sweet, bases taste sour", "Acids have pH > 7, bases have pH < 7", "Acids have pH < 7, bases have pH > 7", "There is no difference"],
+                correct: 2,
+                explanation: "Acids have a pH less than 7 (like lemon juice), while bases have a pH greater than 7 (like soap)."
+            },
+            {
+                question: "Which of these best describes the arrangement of particles in a gas?",
+                options: ["Tightly packed and vibrating", "Close together but can slide past each other", "Far apart and moving rapidly", "Fixed in a rigid structure"],
+                correct: 2,
+                explanation: "Gas particles are far apart and move rapidly in all directions, which is why gases can expand to fill any container."
+            }
+        ];
+
+        let currentAnswers = {};
+        let timeLeft = 1800; // 30 minutes in seconds
+        let timerInterval;
+        let examStarted = false;
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = `Time: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 300) { // Last 5 minutes
+                timerElement.style.background = 'rgba(255, 193, 7, 0.95)';
+                timerElement.style.color = '#856404';
+            }
+            if (timeLeft <= 60) { // Last minute
+                timerElement.style.background = 'rgba(220, 53, 69, 0.95)';
+                timerElement.style.color = 'white';
+            }
+        }
+
+        function displayQuestions() {
+            const container = document.getElementById('questionsContainer');
+            let html = '';
+            
+            questions.forEach((q, index) => {
+                html += `
+                    <div class="question" data-question="${index}">
+                        <h3>Question ${index + 1}</h3>
+                        <p>${q.question}</p>
+                        <div class="options">
+                            ${q.options.map((option, optIndex) => `
+                                <label class="option" onclick="selectAnswer(${index}, ${optIndex})">
+                                    <input type="radio" name="q${index}" value="${optIndex}">
+                                    <span>${String.fromCharCode(65 + optIndex)}. ${option}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+            
+            if (!examStarted) {
+                startTimer();
+                examStarted = true;
+            }
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            currentAnswers[questionIndex] = optionIndex;
+            
+            // Update visual selection
+            const questionDiv = document.querySelector(`[data-question="${questionIndex}"]`);
+            const options = questionDiv.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                option.classList.remove('selected');
+                if (index === optionIndex) {
+                    option.classList.add('selected');
+                    option.querySelector('input').checked = true;
+                }
+            });
+            
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const answered = Object.keys(currentAnswers).length;
+            const total = questions.length;
+            const percentage = (answered / total) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            
+            let score = 0;
+            let detailedHtml = '<div style="text-align: left; margin-top: 30px;">';
+            
+            questions.forEach((q, index) => {
+                const userAnswer = currentAnswers[index];
+                const isCorrect = userAnswer === q.correct;
+                
+                if (isCorrect) score++;
+                
+                // Show correct answers
+                const questionDiv = document.querySelector(`[data-question="${index}"]`);
+                const options = questionDiv.querySelectorAll('.option');
+                
+                options.forEach((option, optIndex) => {
+                    if (optIndex === q.correct) {
+                        option.classList.add('correct');
+                    } else if (optIndex === userAnswer && !isCorrect) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                detailedHtml += `
+                    <div class="question" style="margin-bottom: 20px;">
+                        <h4>Question ${index + 1}: ${isCorrect ? '✅' : '❌'}</h4>
+                        <p><strong>${q.question}</strong></p>
+                        <p>Your answer: ${userAnswer !== undefined ? String.fromCharCode(65 + userAnswer) + '. ' + q.options[userAnswer] : 'Not answered'}</p>
+                        <p>Correct answer: ${String.fromCharCode(65 + q.correct)}. ${q.options[q.correct]}</p>
+                        <div class="explanation">
+                            <strong>Explanation:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            detailedHtml += '</div>';
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            let grade, gradeClass;
+            
+            if (percentage >= 90) {
+                grade = "Excellent! Outstanding work!";
+                gradeClass = "excellent";
+            } else if (percentage >= 80) {
+                grade = "Good job! Well done!";
+                gradeClass = "good";
+            } else if (percentage >= 70) {
+                grade = "Fair. Keep studying!";
+                gradeClass = "fair";
+            } else {
+                grade = "Needs improvement. Review the material.";
+                gradeClass = "poor";
+            }
+            
+            document.getElementById('scoreDisplay').textContent = `${score}/${questions.length} (${percentage}%)`;
+            document.getElementById('gradeDisplay').textContent = grade;
+            document.getElementById('gradeDisplay').className = `grade ${gradeClass}`;
+            document.getElementById('detailedResults').innerHTML = detailedHtml;
+            
+            document.getElementById('examContent').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            document.querySelector('.controls').style.display = 'none';
+        }
+
+        function resetExam() {
+            currentAnswers = {};
+            timeLeft = 1800;
+            examStarted = false;
+            clearInterval(timerInterval);
+            
+            document.getElementById('examContent').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.querySelector('.controls').style.display = 'block';
+            
+            document.getElementById('timer').textContent = 'Time: 30:00';
+            document.getElementById('timer').style.background = 'rgba(255, 255, 255, 0.95)';
+            document.getElementById('timer').style.color = '#667eea';
+            
+            document.getElementById('progressBar').style.width = '0%';
+            
+            displayQuestions();
+        }
+
+        // Initialize the exam
+        window.onload = function() {
+            displayQuestions();
+        };
+
+        // Prevent accidental page refresh during exam
+        window.addEventListener('beforeunload', function(e) {
+            if (examStarted && timeLeft > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+    </script>
+</body>
+</html>
